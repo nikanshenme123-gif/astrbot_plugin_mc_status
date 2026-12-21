@@ -1,0 +1,11 @@
+# Runtime state (QQ bindings and playtime)
+state.json
+*.tmp
+
+# Local AstrBot config with credentials
+*_config.json
+.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]

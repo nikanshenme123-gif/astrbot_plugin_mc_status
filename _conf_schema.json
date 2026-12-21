@@ -1,0 +1,56 @@
+{
+  "base_url": {
+    "description": "Open API 基础地址",
+    "type": "string",
+    "default": "http://play.simpfun.cn:21791",
+    "hint": "末尾不要加斜杠，例如 http://play.simpfun.cn:21791"
+  },
+  "platform_id": {
+    "description": "AstrBot 消息平台 ID",
+    "type": "string",
+    "default": "qq",
+    "hint": "对应机器人配置中的平台 id，默认为 qq"
+  },
+  "notify_groups": {
+    "description": "进服提醒目标 QQ 群号（英文逗号分隔）",
+    "type": "string",
+    "default": "",
+    "hint": "例如 123456789,987654321；也可以直接在群里发 /绑定进服提醒 自动添加"
+  },
+  "poll_interval": {
+    "description": "玩家进服轮询间隔（秒）",
+    "type": "int",
+    "default": 10,
+    "hint": "建议 5 到 30 秒，最低 3 秒"
+  },
+  "request_timeout": {
+    "description": "API / RCON 请求超时时间（秒）",
+    "type": "int",
+    "default": 8,
+    "hint": "单次请求 Open API 或 RCON 的超时时间"
+  },
+  "rcon_host": {
+    "description": "RCON 地址",
+    "type": "string",
+    "default": "play.simpfun.cn",
+    "hint": "Minecraft 服务器 RCON 域名或 IP"
+  },
+  "rcon_port": {
+    "description": "RCON 端口",
+    "type": "int",
+    "default": 19245,
+    "hint": "Minecraft 服务器映射出来的 RCON 外网端口"
+  },
+  "rcon_password": {
+    "description": "RCON 密码",
+    "type": "string",
+    "default": "",
+    "hint": "与 server.properties 中 rcon.password 一致"
+  },
+  "max_binds_per_qq": {
+    "description": "每个 QQ 号最多绑定数量",
+    "type": "int",
+    "default": 3,
+    "hint": "同时限制 /玩家 绑定 和 /绑定白名单 的最大数量"
+  }
+}
