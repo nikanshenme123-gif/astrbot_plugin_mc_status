@@ -1,6 +1,6 @@
 name: astrbot_plugin_mc_status
 display_name: Minecraft 服务器状态监控
-desc: 通过 Open API 与 RCON 提供服务器状态、性能、游玩时长、QQ绑定、白名单、封禁/解封、换绑及入群欢迎引导。
+desc: 通过 Open API 与 RCON 提供服务器状态、性能、游玩时长、QQ绑定、白名单、封禁/解封、换绑、入群引导及关键词自动回复。
 help: |
   /服 或 /查询 - 查询服务器是否在线及人数
   /tps 或 /性能 - 查询 CPU、TPS、内存、网络等性能
@@ -12,6 +12,6 @@ help: |
   /换绑 <旧QQ> <新QQ> <ID> - 仅群主/管理员：转移玩家 QQ 绑定
   /绑定进服提醒 - 将当前 QQ 群加入进服提醒与入群欢迎列表
   /解绑进服提醒 - 将当前 QQ 群移出进服提醒与入群欢迎列表
-version: 1.3.0
+version: 1.4.0
 author: custom
 repo: ""

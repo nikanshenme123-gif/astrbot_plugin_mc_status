@@ -52,5 +52,23 @@
     "type": "int",
     "default": 3,
     "hint": "同时限制 /玩家 绑定 和 /绑定白名单 的最大数量"
+  },
+  "enable_whitelist_keyword_reply": {
+    "description": "启用白名单关键词自动回复",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，群内有人提到白名单相关词会自动提示绑定指令"
+  },
+  "whitelist_keywords": {
+    "description": "触发自动回复的关键词（逗号分隔）",
+    "type": "string",
+    "default": "白名单,加白,绑白,申请白名单,绑定白名单,怎么进服,进不去服,whitelist",
+    "hint": "不区分大小写；以 / 开头的指令消息不会触发"
+  },
+  "keyword_cooldown_seconds": {
+    "description": "关键词自动回复冷却时间（秒）",
+    "type": "int",
+    "default": 60,
+    "hint": "同一个群在该时间内最多自动回复一次，防止刷屏；填 0 表示不限制"
   }
 }

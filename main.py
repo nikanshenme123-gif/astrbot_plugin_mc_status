@@ -46,6 +46,16 @@ WELCOME_TEXT = (
     "（如需更换绑定 QQ 号，请联系群主或管理员使用 /换绑）"
 )
 
+DEFAULT_WHITELIST_KEYWORDS = "白名单,加白,绑白,申请白名单,绑定白名单,怎么进服,进不去服,whitelist"
+
+WHITELIST_HELP_TEXT = (
+    " 绑定白名单请发送（自动绑定你的 QQ，最多 {max_binds} 个 ID）：\n"
+    "• Java 版：/白 java 你的ID\n"
+    "• 基岩版：/白 基岩 你的ID\n"
+    "常用：/服（查在线）、/tps（查性能）、/我（查自己）、/退白 你的ID\n"
+    "（如需更换绑定 QQ 号，请联系群主或管理员使用 /换绑）"
+)
+
 
 async def _rcon_execute(host: str, port: int, password: str, command: str, timeout: float = 8.0) -> str:
     """使用纯标准库通过 RCON 发送单条 Minecraft 控制台指令"""
@@ -131,8 +141,8 @@ def _strip_cmd_prefix(text: str, prefixes: tuple[str, ...]) -> str:
 @register(
     "astrbot_plugin_mc_status",
     "custom",
-    "通过 Open API 与 RCON 提供查询、性能、游玩时长、QQ绑定、白名单、封禁/解封、换绑与入群引导",
-    "1.3.0",
+    "通过 Open API 与 RCON 提供查询、性能、游玩时长、QQ绑定、白名单、封禁/解封、换绑、入群引导及关键词自动回复",
+    "1.4.0",
 )
 class McStatusPlugin(Star):
     def __init__(self, context: Context, config: AstrBotConfig):
@@ -141,6 +151,7 @@ class McStatusPlugin(Star):
         self._poll_task: asyncio.Task | None = None
         self._online_players: dict[str, str] | None = None
         self._pending_select: dict[tuple[str, str], tuple[float, list[str]]] = {}
+        self._last_keyword_reply_ts: dict[str, float] = {}
         self._state: dict[str, Any] = self._load_state()
 
     def _load_state(self) -> dict[str, Any]:
@@ -981,3 +992,67 @@ class McStatusPlugin(Star):
             yield event.plain_result(f"已取消本群（{gid}）的玩家进服提醒与入群欢迎。")
         else:
             yield event.plain_result(f"本群（{gid}）当前不在提醒列表中。")
+
+    def _keyword_reply_enabled(self) -> bool:
+        val = self.config.get("enable_whitelist_keyword_reply", True)
+        if isinstance(val, bool):
+            return val
+        return str(val).strip().lower() not in {"false", "0", "no", "off"}
+
+    def _get_whitelist_keywords(self) -> list[str]:
+        raw = str(self.config.get("whitelist_keywords", DEFAULT_WHITELIST_KEYWORDS)).replace("，", ",")
+        kws: list[str] = []
+        for item in raw.split(","):
+            k = item.strip().lower()
+            if k and k not in kws:
+                kws.append(k)
+        return kws
+
+    def _keyword_cooldown(self) -> int:
+        try:
+            return max(0, int(self.config.get("keyword_cooldown_seconds", 60)))
+        except (TypeError, ValueError):
+            return 60
+
+    @filter.event_message_type(filter.EventMessageType.ALL)
+    async def on_whitelist_keyword(self, event: AstrMessageEvent):
+        """识别白名单相关关键词，自动提示绑定指令（带冷却防刷屏）"""
+        if not self._keyword_reply_enabled():
+            return
+
+        # 仅处理普通文本消息，忽略 notice / request 事件
+        raw_msg = getattr(getattr(event, "message_obj", None), "raw_message", None)
+        if isinstance(raw_msg, dict):
+            post_type = raw_msg.get("post_type")
+            if post_type and post_type != "message":
+                return
+            self_id = str(raw_msg.get("self_id") or "").strip()
+            sender_id = str(event.get_sender_id() or "").strip()
+            if self_id and sender_id == self_id:
+                return
+
+        text = (event.message_str or "").strip()
+        if not text or text.startswith("/"):
+            return
+
+        text_low = text.lower()
+        keywords = self._get_whitelist_keywords()
+        if not any(kw in text_low for kw in keywords):
+            return
+
+        origin = str(getattr(event, "unified_msg_origin", "") or event.get_group_id() or event.get_sender_id() or "")
+        cooldown = self._keyword_cooldown()
+        now = time.time()
+        last_ts = self._last_keyword_reply_ts.get(origin, 0.0)
+        if cooldown > 0 and (now - last_ts) < cooldown:
+            return
+        self._last_keyword_reply_ts[origin] = now
+
+        reply_body = WHITELIST_HELP_TEXT.format(max_binds=self._max_binds())
+        gid = str(event.get_group_id() or "").strip()
+        uid = str(event.get_sender_id() or "").strip()
+        if gid and uid:
+            yield event.chain_result([At(qq=uid), Plain(reply_body)])
+        else:
+            yield event.plain_result(reply_body.lstrip())
+
